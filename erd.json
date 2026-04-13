@@ -1,0 +1,85 @@
+{
+  "schema": {
+    "enums": [
+      {
+        "name": "news_status",
+        "values": ["PUBLISHED", "DRAFT"]
+      },
+      {
+        "name": "reaction_type",
+        "values": ["LIKE", "DISLIKE", "DEFAULT"]
+      }
+    ],
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          { "name": "user_id", "type": "uuid", "pk": true },
+          { "name": "username", "type": "varchar", "not_null": true, "unique": true },
+          { "name": "email", "type": "varchar", "not_null": true, "unique": true },
+          { "name": "created_at", "type": "timestamptz", "not_null": true, "default": "now()" }
+        ]
+      },
+      {
+        "name": "news",
+        "columns": [
+          { "name": "news_id", "type": "uuid", "pk": true },
+          { "name": "title", "type": "varchar", "not_null": true },
+          { "name": "content", "type": "text", "not_null": true },
+          { "name": "status", "type": "news_status", "not_null": true, "default": "DRAFT" },
+          { "name": "author_id", "type": "uuid", "not_null": true, "fk": { "table": "users", "column": "user_id" } }
+        ]
+      },
+      {
+        "name": "comments",
+        "columns": [
+          { "name": "comment_id", "type": "uuid", "pk": true },
+          { "name": "content", "type": "text", "not_null": true },
+          { "name": "created_at", "type": "timestamptz", "not_null": true, "default": "now()" },
+          { "name": "news_id", "type": "uuid", "not_null": true, "fk": { "table": "news", "column": "news_id" } },
+          { "name": "user_id", "type": "uuid", "not_null": true, "fk": { "table": "users", "column": "user_id" } }
+        ]
+      },
+      {
+        "name": "reactions",
+        "columns": [
+          { "name": "reaction_id", "type": "uuid", "pk": true },
+          { "name": "type", "type": "reaction_type", "not_null": true },
+          { "name": "news_id", "type": "uuid", "not_null": true, "fk": { "table": "news", "column": "news_id" } },
+          { "name": "user_id", "type": "uuid", "not_null": true, "fk": { "table": "users", "column": "user_id" } }
+        ],
+        "constraints": [
+          {
+            "type": "unique",
+            "columns": ["news_id", "user_id"],
+            "name": "uq_reactions_news_user"
+          }
+        ]
+      },
+      {
+        "name": "tags",
+        "columns": [
+          { "name": "tag_id", "type": "uuid", "pk": true },
+          { "name": "name", "type": "varchar", "not_null": true, "unique": true },
+          { "name": "created_at", "type": "timestamptz", "not_null": true, "default": "now()" }
+        ]
+      },
+      {
+        "name": "news_tags",
+        "columns": [
+          { "name": "news_id", "type": "uuid", "pk": true, "fk": { "table": "news", "column": "news_id" } },
+          { "name": "tag_id", "type": "uuid", "pk": true, "fk": { "table": "tags", "column": "tag_id" } }
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "news.author_id", "to": "users.user_id", "type": "many_to_one", "on_delete": "cascade" },
+      { "from": "comments.news_id", "to": "news.news_id", "type": "many_to_one", "on_delete": "cascade" },
+      { "from": "comments.user_id", "to": "users.user_id", "type": "many_to_one", "on_delete": "cascade" },
+      { "from": "reactions.news_id", "to": "news.news_id", "type": "many_to_one", "on_delete": "cascade" },
+      { "from": "reactions.user_id", "to": "users.user_id", "type": "many_to_one", "on_delete": "cascade" },
+      { "from": "news_tags.news_id", "to": "news.news_id", "type": "many_to_one", "on_delete": "cascade" },
+      { "from": "news_tags.tag_id", "to": "tags.tag_id", "type": "many_to_one", "on_delete": "cascade" }
+    ]
+  }
+}

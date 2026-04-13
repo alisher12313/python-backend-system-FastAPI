@@ -1,0 +1,20 @@
+@baseUrl = http://127.0.0.1:8000
+@version = v1
+
+### 1
+GET {{baseUrl}}/api/{{version}}/news/
+
+### 2
+GET {{baseUrl}}/api/{{version}}/news/
+
+### 3
+GET {{baseUrl}}/api/{{version}}/news/
+
+### 4
+GET {{baseUrl}}/api/{{version}}/news/
+
+### 5
+GET {{baseUrl}}/api/{{version}}/news/
+
+### 6 - should fail if per_minute_limit=5
+GET {{baseUrl}}/api/{{version}}/news/
